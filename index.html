@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>World Clocks - Top 25 Countries</title>
+  <style>
+    body {
+      background-color: white;
+      font-family: Arial, sans-serif;
+      text-align: center;
+    }
+    h1 {
+      margin: 10px;
+    }
+    select {
+      margin: 15px;
+      padding: 8px;
+      font-size: 16px;
+    }
+    .clocks {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+    }
+    .clock-container {
+      margin: 15px;
+      text-align: center;
+    }
+    .clock {
+      width: 130px;
+      height: 130px;
+      border: 6px solid black;
+      border-radius: 50%;
+      position: relative;
+      background: white;
+      margin: auto;
+    }
+    .center-clock {
+      width: 220px;
+      height: 220px;
+      border: 8px solid black;
+    }
+    .hand {
+      width: 50%;
+      height: 2px;
+      background: black;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform-origin: left center;
+    }
+    .hand.hour { height: 4px; }
+    .hand.minute { height: 3px; background: darkblue; }
+    .hand.second { height: 2px; background: red; }
+    .center-dot {
+      width: 10px;
+      height: 10px;
+      background: black;
+      border-radius: 50%;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 10;
+    }
+    .label {
+      margin-top: 8px;
+      font-size: 14px;
+      font-weight: bold;
+    }
+    .population {
+      font-size: 12px;
+      color: gray;
+    }
+    .number {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      font-size: 12px;
+      font-weight: bold;
+    }
+    .center-clock .number {
+      font-size: 16px;
+    }
+    /* highlight selected */
+    .highlight {
+      color: darkgreen;
+      font-weight: bold;
+    }
+    select option.selected {
+      font-weight: bold;
+      color: darkgreen;
+    }
+  </style>
+</head>
+<body>
+  <h1>World Clocks - Top 25 Countries</h1>
+
+  <label for="countrySelect"><b>Select Base Country:</b></label>
+  <select id="countrySelect"></select>
+
+  <div class="clocks" id="clocks"></div>
+
+  <script>
+    const countries = [
+      {id:'PK', tz:'Asia/Karachi', label:'Pakistan', pop:'241M'},
+      {id:'CN', tz:'Asia/Shanghai', label:'China', pop:'1.41B'},
+      {id:'IN', tz:'Asia/Kolkata', label:'India', pop:'1.42B'},
+      {id:'US', tz:'America/New_York', label:'USA', pop:'339M'},
+      {id:'ID', tz:'Asia/Jakarta', label:'Indonesia', pop:'277M'},
+      {id:'BR', tz:'America/Sao_Paulo', label:'Brazil', pop:'216M'},
+      {id:'NG', tz:'Africa/Lagos', label:'Nigeria', pop:'223M'},
+      {id:'BD', tz:'Asia/Dhaka', label:'Bangladesh', pop:'173M'},
+      {id:'RU', tz:'Europe/Moscow', label:'Russia', pop:'144M'},
+      {id:'JP', tz:'Asia/Tokyo', label:'Japan', pop:'124M'},
+      {id:'MX', tz:'America/Mexico_City', label:'Mexico', pop:'128M'},
+      {id:'PH', tz:'Asia/Manila', label:'Philippines', pop:'117M'},
+      {id:'ET', tz:'Africa/Addis_Ababa', label:'Ethiopia', pop:'126M'},
+      {id:'EG', tz:'Africa/Cairo', label:'Egypt', pop:'112M'},
+      {id:'VN', tz:'Asia/Ho_Chi_Minh', label:'Vietnam', pop:'100M'},
+      {id:'TR', tz:'Europe/Istanbul', label:'Turkey', pop:'87M'},
+      {id:'IR', tz:'Asia/Tehran', label:'Iran', pop:'89M'},
+      {id:'DE', tz:'Europe/Berlin', label:'Germany', pop:'84M'},
+      {id:'FR', tz:'Europe/Paris', label:'France', pop:'65M'},
+      {id:'UK', tz:'Europe/London', label:'UK', pop:'67M'},
+      {id:'IT', tz:'Europe/Rome', label:'Italy', pop:'59M'},
+      {id:'KR', tz:'Asia/Seoul', label:'South Korea', pop:'52M'},
+      {id:'ZA', tz:'Africa/Johannesburg', label:'South Africa', pop:'61M'},
+      {id:'ES', tz:'Europe/Madrid', label:'Spain', pop:'47M'},
+      {id:'CA', tz:'America/Toronto', label:'Canada', pop:'40M'}
+    ];
+
+    function addNumbers(clockElement, isCenter=false) {
+      const radius = isCenter ? 95 : 55;
+      const size = isCenter ? 220 : 130;
+      for (let num = 1; num <= 12; num++) {
+        const angle = (num - 3) * (Math.PI * 2) / 12;
+        const x = size/2 + radius * Math.cos(angle);
+        const y = size/2 + radius * Math.sin(angle);
+        const div = document.createElement("div");
+        div.className = "number";
+        div.innerText = num;
+        div.style.left = x + "px";
+        div.style.top = y + "px";
+        clockElement.appendChild(div);
+      }
+    }
+
+    function renderClocks(baseId) {
+      const container = document.getElementById("clocks");
+      container.innerHTML = "";
+      countries.forEach(c => {
+        const isCenter = c.id === baseId;
+        const div = document.createElement("div");
+        div.className = "clock-container";
+        div.innerHTML = `
+          <div class="clock ${isCenter ? "center-clock":""}" id="clock-${c.id}">
+            <div class="hand hour" id="hour-${c.id}"></div>
+            <div class="hand minute" id="minute-${c.id}"></div>
+            <div class="hand second" id="second-${c.id}"></div>
+            <div class="center-dot"></div>
+          </div>
+          <div class="label ${isCenter ? "highlight":""}">${c.label}</div>
+          <div class="population">Population: ${c.pop}</div>
+        `;
+        container.appendChild(div);
+        addNumbers(div.querySelector(".clock"), isCenter);
+      });
+
+      // update dropdown highlight
+      const select = document.getElementById("countrySelect");
+      [...select.options].forEach(opt => {
+        opt.classList.remove("selected");
+        if (opt.value === baseId) {
+          opt.classList.add("selected");
+        }
+      });
+    }
+
+    function updateClocks() {
+      countries.forEach(c => {
+        const now = new Date(new Date().toLocaleString("en-US", {timeZone: c.tz}));
+        const s = now.getSeconds();
+        const m = now.getMinutes();
+        const h = now.getHours();
+        document.getElementById(`second-${c.id}`).style.transform = `rotate(${(s/60)*360}deg)`;
+        document.getElementById(`minute-${c.id}`).style.transform = `rotate(${(m/60)*360 + (s/60)*6}deg)`;
+        document.getElementById(`hour-${c.id}`).style.transform = `rotate(${(h%12)/12*360 + (m/60)*30}deg)`;
+      });
+    }
+
+    // dropdown
+    const select = document.getElementById("countrySelect");
+    countries.forEach(c=>{
+      const opt = document.createElement("option");
+      opt.value = c.id;
+      opt.text = c.label;
+      select.appendChild(opt);
+    });
+
+    select.value = "PK"; // default Pakistan
+    renderClocks("PK");
+    setInterval(updateClocks, 1000);
+    updateClocks();
+
+    select.addEventListener("change", e=>{
+      renderClocks(e.target.value);
+      updateClocks();
+    });
+  </script>
+</body>
+</html>
